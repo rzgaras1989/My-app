@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سیستەمی د. هدی ٢٠٢٦</title>
+    <style>
+        @font-face { font-family: 'Speda'; src: local('Speda Bold'), sans-serif; }
+        :root { --main: #1a237e; --bg: #f0f2f5; --q1: #e63946; --q2: #457b9d; --q3: #8338ec; --q4: #2a9d8f; }
+        * { font-family: 'Speda', Tahoma, sans-serif !important; font-weight: bold !important; box-sizing: border-box; }
+        body { background: var(--bg); margin: 0; padding: 8px; color: #1a237e; }
+        .container { background: white; padding: 12px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        header h2 { color: var(--main); text-align: center; border-bottom: 3px solid var(--main); padding-bottom: 8px; margin-bottom: 15px; font-size: 20px; }
+        
+        /* Inputs Section */
+        .input-row { display: flex; gap: 4px; margin-bottom: 12px; align-items: center; }
+        #name { flex: 2; padding: 10px 5px; border: 2px solid #ddd; border-radius: 8px; font-size: 13px; }
+        #phone { width: 105px; padding: 10px 2px; border: 2px solid #ddd; border-radius: 8px; text-align: center; color: #800000; font-size: 13px; }
+        .age-box { width: 45px; height: 40px; overflow-y: scroll; background: #e3f2fd; border: 2px solid var(--main); border-radius: 8px; scroll-snap-type: y mandatory; scrollbar-width: none; }
+        .age-box::-webkit-scrollbar { display: none; }
+        .age-num { height: 40px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--main); scroll-snap-align: start; }
+
+        /* Teeth Chart - Adjusted Size */
+        .teeth-container { display: none; margin-top: 10px; padding: 10px; border: 2px solid #333; border-radius: 12px; background: white; }
+        .tooth-layout { display: flex; flex-direction: column; align-items: center; direction: ltr; transform: scale(0.9); margin: 5px 0; }
+        .tooth-row { display: flex; align-items: center; gap: 2px; }
+        .quadrant { display: flex; gap: 2px; }
+        .tooth { width: 22px; height: 32px; font-size: 11px; background: white; border: 1.5px solid #bbb; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer; }
+        .q1 .tooth { border-color: var(--q1); color: var(--q1); }
+        .q2 .tooth { border-color: var(--q2); color: var(--q2); }
+        .q3 .tooth { border-color: var(--q3); color: var(--q3); }
+        .q4 .tooth { border-color: var(--q4); color: var(--q4); }
+        .tooth.selected { background: #333 !important; color: white !important; }
+
+        /* Grid */
+        .treatment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .treat-item { background: #343a40; color: white; border: none; padding: 12px 2px; border-radius: 8px; text-align: center; font-size: 12px; cursor: pointer; }
+        .treat-item.active { background: var(--main); border: 1px solid white; }
+        
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; color: white; margin-top: 10px; }
+        .save-btn { background: #2e7d32; }
+        .report-btn { background: var(--main); }
+
+        /* Report Cards Design */
+        .res-card { background: #fff; border: 2px solid #ddd; padding: 12px; border-radius: 15px; margin-top: 12px; color: #000; }
+        .res-header { display: flex; justify-content: space-between; border-bottom: 2px solid #eee; padding-bottom: 6px; font-size: 15px; font-weight: bold; }
+        .res-sub { display: flex; justify-content: space-between; font-size: 12px; color: #444; background: #f8f9fa; padding: 6px; border-radius: 8px; margin: 8px 0; border: 1px solid #eee; }
+        
+        .work-box { margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ccc; text-align: center; }
+        .work-title { display: block; background: #1a237e; color: white; padding: 4px 12px; border-radius: 20px; width: fit-content; margin: 0 auto 10px auto; font-size: 13px; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0d47a1; z-index: 9999; padding: 15px; overflow-y: auto; color: white; }
+        .icon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .icon-card { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 15px; border-radius: 15px; text-align: center; cursor: pointer; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; color: black; margin-top: 10px; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+        th { background: #cfd8dc; }
+        .sub-panel { display: none; background: white; color: black; padding: 12px; border-radius: 12px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header><h2>د. هدی علی مولود</h2></header>
+    <form id="pForm">
+        <div class="input-row">
+            <input type="text" id="name" placeholder="ناوی چارەخواز" required>
+            <div class="age-box" id="ageScroll"></div>
+            <input type="number" id="phone" placeholder="ژ. مۆبایل" oninput="if(this.value.length > 11) this.value = this.value.slice(0, 11);" required>
+        </div>
+        <div class="treatment-grid" id="workGrid"></div>
+        <div id="teeth-section" class="teeth-container"><h4 id="workTitle" style="text-align:center; margin:0; font-size:14px; color:var(--main);"></h4><div id="teethLayout"></div></div>
+        
+        <button type="submit" class="btn save-btn">💾 تۆمارکردن</button>
+        <button type="button" class="btn report-btn" onclick="openReport()">📊 ڕاپۆرتەکان</button>
+        <input type="text" id="searchBox" oninput="doSearch()" placeholder="🔎 گەڕان بەپێی ناو یان مۆبایل..." style="width:100%; padding:12px; margin-top:12px; border-radius:10px; border:2px solid var(--main);">
+        <div id="searchRes"></div>
+    </form>
+</div>
+
+<div id="reportModal" class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">📊 ڕاپۆرتەکان</h2>
+        <button onclick="closeReport()" style="background:#f44336; color:white; border:none; padding:8px 15px; border-radius:8px;">داخستن</button>
+    </div>
+
+    <div class="icon-grid">
+        <div class="icon-card" onclick="sendToTelegram()">📂<span>Backup</span></div>
+        <div class="icon-card" onclick="document.getElementById('restoreFile').click()">🔄<span>Restore</span></div>
+        <div class="icon-card" onclick="showPanel('dayPanel')">📅<span>ڕۆژانە</span></div>
+        <div class="icon-card" onclick="showPanel('weekPanel')">🗓️<span>هەفتانە</span></div>
+        <div class="icon-card" onclick="showPanel('monthPanel')">🌙<span>مانگانە</span></div>
+        <div class="icon-card" onclick="showPanel('yearPanel')">🌟<span>ساڵانە</span></div>
+    </div>
+
+    <input type="file" id="restoreFile" style="display:none" onchange="restoreData(event)">
+
+    <div id="dayPanel" class="sub-panel"><input type="date" id="calDate" onchange="loadDayStat()" style="width:100%; padding:10px; margin-bottom:10px;"><div id="dayRes"></div></div>
+    <div id="weekPanel" class="sub-panel"><div id="weekRes"></div></div>
+    <div id="monthPanel" class="sub-panel"><select id="mSel" onchange="loadMonthStat()" style="width:100%; padding:10px; margin-bottom:10px;"></select><div id="monthRes"></div></div>
+    <div id="yearPanel" class="sub-panel"><select id="ySel" onchange="loadYearStat()" style="width:100%; padding:10px; margin-bottom:10px;"></select><div id="yearRes"></div></div>
+</div>
+
+<script>
+    const TELEGRAM_TOKEN = '8309811464:AAFlm5y6r9CpfclT20BygRdQizwTugtYSyk';
+    const TELEGRAM_CHAT_ID = '1043807827';
+    const storageKey = 'huda_final_v5_2026';
+    let dataByWork = {}; let currentWork = "";
+
+    function init() {
+        const ageBox = document.getElementById('ageScroll');
+        for(let i=1; i<=99; i++) ageBox.innerHTML += `<div class="age-num">${i}</div>`;
+        setTimeout(() => ageBox.scrollTop = 24 * 40, 100);
+
+        ["پشکنین", "شۆردن", "کیف", "پڕکردنەوە", "کێشان", "دەمار بڕین"].forEach(w => {
+            const div = document.createElement('div');
+            div.className = 'treat-item'; div.innerText = w;
+            div.onclick = () => {
+                currentWork = w;
+                document.querySelectorAll('.treat-item').forEach(el => el.classList.remove('active'));
+                div.classList.add('active');
+                if(w==="پشکنین"||w==="شۆردن"){ document.getElementById('teeth-section').style.display='none'; dataByWork[w]=["General"]; }
+                else {
+                    if(!dataByWork[w]) dataByWork[w]=[];
+                    document.getElementById('workTitle').innerText = w;
+                    document.getElementById('teethLayout').innerHTML = drawTeeth('main', dataByWork[w]);
+                    document.getElementById('teeth-section').style.display='block';
+                }
+            };
+            document.getElementById('workGrid').appendChild(div);
+        });
+
+        const mSel = document.getElementById('mSel');
+        for(let m=0; m<12; m++) mSel.innerHTML += `<option value="${m}">مانگی ${m+1}</option>`;
+        mSel.value = new Date().getMonth();
+
+        const ySel = document.getElementById('ySel');
+        for(let y=2026; y<=2050; y++) ySel.innerHTML += `<option value="${y}">ساڵی ${y}</option>`;
+        ySel.value = new Date().getFullYear();
+    }
+
+    function drawTeeth(mode, done=[]) {
+        const qs = { q1:[8,7,6,5,4,3,2,1], q2:[1,2,3,4,5,6,7,8], q4:[8,7,6,5,4,3,2,1], q3:[1,2,3,4,5,6,7,8] };
+        let h = `<div class="tooth-layout" style="${mode==='view'?'transform:scale(0.85);margin:5px 0;':''}"><div class="tooth-row">`;
+        ['q1','q2'].forEach((q, i) => {
+            h += `<div class="quadrant ${q}">`;
+            qs[q].forEach(n => {
+                let id = q.toUpperCase()+':'+n;
+                h += `<div class="tooth ${done.includes(id)?'selected':''}" onclick="${mode==='main'?'tglTooth(this,\''+id+'\')':''}">${n}</div>`;
+            });
+            h += `</div>${i===0?'<div style="width:2px;background:#333;height:28px;margin:0 4px;"></div>':''}`;
+        });
+        h += `</div><div style="height:2px;background:#333;width:95%;margin:4px 0;"></div><div class="tooth-row">`;
+        ['q4','q3'].forEach((q, i) => {
+            h += `<div class="quadrant ${q}">`;
+            qs[q].forEach(n => {
+                let id = q.toUpperCase()+':'+n;
+                h += `<div class="tooth ${done.includes(id)?'selected':''}" onclick="${mode==='main'?'tglTooth(this,\''+id+'\')':''}">${n}</div>`;
+            });
+            h += `</div>${i===0?'<div style="width:2px;background:#333;height:28px;margin:0 4px;"></div>':''}`;
+        });
+        return h + `</div></div>`;
+    }
+
+    function tglTooth(el, id) {
+        if(!dataByWork[currentWork]) dataByWork[currentWork]=[];
+        if(dataByWork[currentWork].includes(id)) { dataByWork[currentWork] = dataByWork[currentWork].filter(x=>x!==id); el.classList.remove('selected'); }
+        else { dataByWork[currentWork].push(id); el.classList.add('selected'); }
+    }
+
+    document.getElementById('pForm').onsubmit = (e) => {
+        e.preventDefault();
+        const age = Math.round(document.getElementById('ageScroll').scrollTop / 40) + 1;
+        let works = [];
+        for(let k in dataByWork) if(dataByWork[k].length>0) works.push({type:k, teeth:dataByWork[k]});
+        if(works.length === 0) return alert("تکایە جۆری ئیش هەڵبژێرە");
+        const now = new Date();
+        const entry = { name: document.getElementById('name').value, age, phone: document.getElementById('phone').value, date: now.toISOString().split('T')[0], time: now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}), works, ts: Date.now() };
+        let list = JSON.parse(localStorage.getItem(storageKey))||[];
+        list.push(entry); localStorage.setItem(storageKey, JSON.stringify(list));
+        location.reload();
+    };
+
+    function renderPatient(p) {
+        let h = `<div class="res-card">
+            <div class="res-header"><span>👤 ${p.name}</span><span style="color:#d32f2f">📞 ${p.phone}</span></div>
+            <div class="res-sub"><span>🎂 تەمەن: ${p.age}</span><span>📅 ${p.date}</span><span>⏰ کات: ${p.time}</span></div>`;
+        p.works.forEach(w => {
+            h += `<div class="work-box">
+                <span class="work-title">${w.type}</span>`;
+            h += (w.type!=="پشکنین"&&w.type!=="شۆردن") ? drawTeeth('view', w.teeth) : "<b>(گشتی)</b>";
+            h += `</div>`;
+        });
+        return h + `</div>`;
+    }
+
+    function doSearch() {
+        let q = document.getElementById('searchBox').value.toLowerCase();
+        let list = JSON.parse(localStorage.getItem(storageKey))||[];
+        let res = document.getElementById('searchRes'); res.innerHTML = "";
+        if(!q) return;
+        list.filter(p=>p.name.toLowerCase().includes(q)||p.phone.includes(q)).reverse().forEach(p=> res.innerHTML += renderPatient(p));
+    }
+
+    function showPanel(id) {
+        document.querySelectorAll('.sub-panel').forEach(p => p.style.display='none');
+        document.getElementById(id).style.display='block';
+        if(id==='weekPanel') loadWeekStat();
+        if(id==='monthPanel') loadMonthStat();
+        if(id==='yearPanel') loadYearStat();
+    }
+
+    function loadDayStat() {
+        let d = document.getElementById('calDate').value;
+        let list = JSON.parse(localStorage.getItem(storageKey))||[];
+        document.getElementById('dayRes').innerHTML = list.filter(p=>p.date===d).map(p=>renderPatient(p)).join('') || "<p style='color:red; text-align:center;'>هیچ داتایەک بۆ ئەم ڕۆژە نییە</p>";
+    }
+
+    function generateTable(list) {
+        let s = {}; list.forEach(p => p.works.forEach(w => { s[w.type] = (s[w.type]||0) + ((w.type==="پشکنین"||w.type==="شۆردن")?1:w.teeth.length); }));
+        let h = "<table><tr><th>جۆری ئیش</th><th>کۆی گشتی</th></tr>";
+        for(let k in s) h += `<tr><td>${k}</td><td>${s[k]} دانە</td></tr>`;
+        return (Object.keys(s).length > 0) ? h + "</table>" : "<p style='text-align:center; padding:10px;'>داتا بوونی نییە</p>";
+    }
+
+    function loadWeekStat() { document.getElementById('weekRes').innerHTML = generateTable((JSON.parse(localStorage.getItem(storageKey))||[]).filter(p => new Date(p.date) > new Date(Date.now() - 7*86400000))); }
+    function loadMonthStat() { let m = document.getElementById('mSel').value; document.getElementById('monthRes').innerHTML = generateTable((JSON.parse(localStorage.getItem(storageKey))||[]).filter(p => new Date(p.date).getMonth() == m)); }
+    function loadYearStat() { let y = document.getElementById('ySel').value; document.getElementById('yearRes').innerHTML = generateTable((JSON.parse(localStorage.getItem(storageKey))||[]).filter(p => new Date(p.date).getFullYear() == y)); }
+
+    async function sendToTelegram() {
+        const data = localStorage.getItem(storageKey);
+        const blob = new Blob([data], { type: 'application/json' });
+        const formData = new FormData();
+        formData.append('chat_id', TELEGRAM_CHAT_ID);
+        formData.append('document', blob, `Huda_Backup_${new Date().toLocaleDateString()}.json`);
+        try { const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendDocument`, { method: 'POST', body: formData }); if(res.ok) alert("✅ Backup Sent Successfully!"); } catch(e) { alert("Error connecting to Telegram"); }
+    }
+
+    function restoreData(event) {
+        const reader = new FileReader();
+        reader.onload = (e) => { try { JSON.parse(e.target.result); localStorage.setItem(storageKey, e.target.result); alert("✅ داتاکان گەڕانەوە!"); location.reload(); } catch(err) { alert("فایلەکە هەڵەیە"); } };
+        reader.readAsText(event.target.files[0]);
+    }
+
+    function openReport() { document.getElementById('reportModal').style.display='block'; }
+    function closeReport() { document.getElementById('reportModal').style.display='none'; }
+    window.onload = init;
+</script>
+</body>
+</html>
